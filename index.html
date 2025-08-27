@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ICU Arena — Critical Care Education for New Fellows</title>
+  <meta name="description" content="ICU Arena: a curated, system-based hub of research, books, videos, podcasts, and lectures for new critical care fellows." />
+  <meta property="og:title" content="ICU Arena — Critical Care Education for New Fellows" />
+  <meta property="og:description" content="A system-based hub of high-yield ICU learning: research, books, videos, podcasts, and lectures." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Ctext y='1em' font-size='96'%3E🩺%3C/text%3E%3C/svg%3E">
+  <style>
+    :root{
+      --bg: #0b1220;          /* slate-950-ish */
+      --card:#0f172a;         /* slate-900 */
+      --muted:#94a3b8;        /* slate-400 */
+      --text:#e2e8f0;         /* slate-200 */
+      --brand:#38bdf8;        /* sky-400 */
+      --brand-600:#0284c7;    /* sky-600 */
+      --accent:#22c55e;       /* green-500 */
+      --warn:#f59e0b;         /* amber-500 */
+      --danger:#ef4444;       /* red-500 */
+      --ring: 0 0 0 3px rgba(56,189,248,.35);
+      --radius:14px;
+      --shadow: 0 10px 30px rgba(2,8,23,.55);
+      --grid: clamp(250px, 30vw, 380px);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    @media (prefers-color-scheme: light) {
+      :root{ --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --shadow:0 10px 30px rgba(2,8,23,.08); }
+      body.light { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --shadow:0 10px 30px rgba(2,8,23,.08); }
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:var(--font-sans); color:var(--text); background: radial-gradient(1200px 700px at 80% -10%, rgba(56,189,248,.12), transparent 60%),
+                 radial-gradient(800px 500px at -10% 20%, rgba(34,197,94,.10), transparent 60%), var(--bg);
+      line-height:1.5;
+    }
+    a{color:var(--brand)}
+    .container{width:min(1200px, 92%); margin-inline:auto}
+    header.nav{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.3) blur(10px);
+      background: linear-gradient(180deg, rgba(15,23,42,.9), rgba(15,23,42,.7));
+      border-bottom:1px solid rgba(148,163,184,.12);
+    }
+    .nav-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:12px; text-decoration:none}
+    .logo{
+      width:42px;height:42px;border-radius:12px; display:grid; place-items:center;
+      background:linear-gradient(135deg, rgba(56,189,248,.25), rgba(34,197,94,.2)); box-shadow:var(--shadow);
+      border:1px solid rgba(148,163,184,.2); font-size:22px;
+    }
+    .title{font-weight:800; letter-spacing:.2px}
+    .title small{display:block; font-weight:600; font-size:12px; color:var(--muted)}
+    .nav-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    .btn{
+      padding:10px 14px; border-radius:10px; border:1px solid rgba(148,163,184,.18); background:var(--card);
+      color:var(--text); display:inline-flex; align-items:center; gap:8px; cursor:pointer; transition:.2s transform, .2s background, .2s border-color;
+      text-decoration:none; user-select:none
+    }
+    .btn:hover{transform:translateY(-1px); border-color:rgba(148,163,184,.35)}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-600)); color:white; border:none}
+    .btn.ghost{background:transparent}
+    .toggle{width:46px; height:30px; border-radius:999px; background:#0b1220; border:1px solid rgba(148,163,184,.25); position:relative}
+    .toggle::after{content:""; position:absolute; top:2px; left:2px; width:26px; height:26px; border-radius:50%; background:white; transition:.2s}
+    body.light .toggle{background:#e2e8f0}
+    body.light .toggle::after{left:18px}
+    /* hero */
+    .hero{padding:40px 0 24px; display:grid; gap:18px}
+    .hero h1{font-size: clamp(28px, 4vw, 44px); margin:0; line-height:1.15}
+    .hero p{margin:0; color:var(--muted); max-width:70ch}
+    .kpis{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:10px}
+    .kpi{background:linear-gradient(180deg, rgba(15,23,42,.9), rgba(15,23,42,.7)); border:1px solid rgba(148,163,184,.15); border-radius:14px; padding:12px 14px}
+    .kpi b{display:block; font-size:22px}
+    /* search / filters */
+    .panel{
+      background:var(--card); border:1px solid rgba(148,163,184,.15); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow);
+    }
+    .toolbar{display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:center}
+    .search{display:flex; align-items:center; gap:8px; border:1px solid rgba(148,163,184,.25); padding:10px 12px; border-radius:12px; background:rgba(2,6,23,.35)}
+    .search input{flex:1; background:transparent; border:none; outline:none; color:var(--text); font-size:15px}
+    .chips{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{
+      padding:8px 10px; border-radius:999px; background:rgba(2,6,23,.35); border:1px solid rgba(148,163,184,.25);
+      color:var(--text); font-size:13px; cursor:pointer; user-select:none
+    }
+    .chip[aria-pressed="true"]{background:linear-gradient(135deg, rgba(56,189,248,.25), rgba(34,197,94,.25)); border-color:rgba(56,189,248,.45)}
+    /* layout */
+    .layout{display:grid; grid-template-columns: 260px 1fr; gap:14px; margin-top:14px}
+    @media (max-width: 980px){ .layout{grid-template-columns: 1fr} }
+    /* sidebar */
+    .sidebar{position:sticky; top:86px; align-self:start; display:grid; gap:12px}
+    .card{background:var(--card); border:1px solid rgba(148,163,184,.15); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow)}
+    .sidebar h3, .section h3{margin:0 0 10px}
+    .body-systems{display:grid; gap:8px}
+    .system{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:10px; border:1px solid rgba(148,163,184,.18); background:rgba(2,6,23,.28); cursor:pointer}
+    .system[aria-pressed="true"]{background:linear-gradient(135deg, rgba(56,189,248,.18), rgba(34,197,94,.18)); border-color:rgba(56,189,248,.4)}
+    /* resources */
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+    .tab{padding:10px 12px; border-radius:10px; background:rgba(2,6,23,.28); border:1px solid rgba(148,163,184,.18); cursor:pointer}
+    .tab[aria-selected="true"]{background:linear-gradient(135deg, rgba(56,189,248,.22), rgba(34,197,94,.22)); border-color:rgba(56,189,248,.45)}
+    .grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(var(--grid),1fr)); gap:14px}
+    .res{
+      position:relative; overflow:hidden; border-radius:16px; border:1px solid rgba(148,163,184,.18); background:
+      linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)), var(--card);
+    }
+    .res .banner{height:120px; background:
+      linear-gradient(135deg, rgba(56,189,248,.28), transparent 60%),
+      linear-gradient(45deg, rgba(34,197,94,.28), transparent 60%),
+      radial-gradient(500px 120px at 80% -20%, rgba(56,189,248,.35), transparent 60%);}
+    .res .content{padding:14px}
+    .res h4{margin:0 0 6px}
+    .res .meta{display:flex; gap:8px; flex-wrap:wrap; color:var(--muted); font-size:12px}
+    .res .tags{margin-top:10px; display:flex; gap:6px; flex-wrap:wrap}
+    .tag{font-size:11px; padding:6px 8px; border-radius:999px; background:rgba(148,163,184,.12); border:1px solid rgba(148,163,184,.22)}
+    .res .actions{display:flex; justify-content:space-between; align-items:center; margin-top:12px}
+    .res a.btn{padding:8px 10px; border-radius:9px}
+    .empty{padding:24px; border:1px dashed rgba(148,163,184,.25); border-radius:12px; color:var(--muted); text-align:center}
+    /* curriculum */
+    details.curr{background:var(--card); border:1px solid rgba(148,163,184,.15); border-radius:14px; padding:12px}
+    details.curr summary{cursor:pointer; font-weight:700}
+    .curr-list{display:grid; gap:10px; margin-top:10px}
+    .curr-item{display:grid; gap:6px; border:1px solid rgba(148,163,184,.2); border-radius:12px; padding:10px}
+    .curr-item b{font-size:14px}
+    /* footer */
+    footer{margin:30px 0 60px; color:var(--muted); font-size:14px}
+    /* util */
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .spacer{height:14px}
+    .pill{padding:6px 10px; border-radius:999px; border:1px solid rgba(148,163,184,.22); color:var(--muted); font-size:12px}
+    .code{font-family:var(--font-mono); font-size:12px; background:rgba(148,163,184,.12); padding:2px 6px; border-radius:6px}
+  </style>
+</head>
+<body>
+  <header class="nav" role="navigation" aria-label="Primary">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="ICU Arena home">
+        <div class="logo" aria-hidden="true">🩺</div>
+        <div class="title">
+          ICU Arena
+          <small>Critical Care Education Hub</small>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a class="btn ghost" href="#curriculum" title="Fellowship Starter Curriculum">Curriculum</a>
+        <a class="btn ghost" href="#how-to-use" title="How to Use">How&nbsp;to&nbsp;Use</a>
+        <button id="exportBtn" class="btn" title="Export current view to CSV" aria-label="Export to CSV">⬇️ Export</button>
+        <button id="themeToggle" class="toggle" aria-label="Toggle color theme"></button>
+        <a class="btn primary" href="#contribute" title="Contribute on GitHub">Contribute</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container" role="main">
+    <section class="hero" aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Welcome to <span class="code">ICU Arena</span> — a system-based roadmap for new critical-care fellows</h1>
+      <p>Designed by an ICU educator (20+ yrs, research-intensive universities), ICU Arena organizes high-yield resources by body system and modality: <b>Research</b>, <b>Books</b>, <b>Videos</b>, <b>Podcasts</b>, and <b>Lectures</b>. Learn faster, retain longer, and apply at the bedside with checklists, pearls, and a 4-week starter curriculum. ✔️</p>
+      <div class="kpis" role="list" aria-label="Quick stats">
+        <div class="kpi" role="listitem"><b id="kpiResources">—</b><span class="muted">Resources curated</span></div>
+        <div class="kpi" role="listitem"><b>12</b><span class="muted">Body systems</span></div>
+        <div class="kpi" role="listitem"><b>5</b><span class="muted">Modalities</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Search and filters">
+      <div class="toolbar">
+        <div class="search" role="search">
+          <span aria-hidden="true">🔎</span>
+          <input id="searchInput" type="search" placeholder="Search keywords (e.g., ARDS low tidal volume, CRRT anticoagulation, septic shock)" autocomplete="off" />
+        </div>
+        <div class="chips" aria-label="Quick filters">
+          <button class="chip" data-quick="beginner">Beginner</button>
+          <button class="chip" data-quick="guideline">Guidelines</button>
+          <button class="chip" data-quick="protocol">Protocols</button>
+          <button class="chip" data-quick="video">Video</button>
+          <button class="chip" data-quick="podcast">Podcast</button>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="toolbar">
+        <div class="row" role="tablist" aria-label="Resource type">
+          <button class="tab" role="tab" aria-selected="true" data-type="all">All</button>
+          <button class="tab" role="tab" aria-selected="false" data-type="research">Research</button>
+          <button class="tab" role="tab" aria-selected="false" data-type="books">Books</button>
+          <button class="tab" role="tab" aria-selected="false" data-type="videos">Videos</button>
+          <button class="tab" role="tab" aria-selected="false" data-type="podcasts">Podcasts</button>
+          <button class="tab" role="tab" aria-selected="false" data-type="lectures">Lectures</button>
+        </div>
+        <div class="row">
+          <span class="pill">🔁 Results update live</span>
+          <span class="pill" id="activeFilters">All systems • All types</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Sidebar: body systems and quick links -->
+      <aside class="sidebar" aria-label="Body systems and tools">
+        <div class="card">
+          <h3>Body Systems</h3>
+          <div id="systems" class="body-systems" role="listbox" aria-label="Filter by body system"></div>
+        </div>
+        <div class="card">
+          <h3>Clinician Tools</h3>
+          <div class="row">
+            <a class="btn" href="#checklists">🧾 Checklists</a>
+            <a class="btn" href="#pearls">💡 Pearls</a>
+            <a class="btn" href="#curriculum">📆 4-Week Plan</a>
+          </div>
+        </div>
+        <div id="how-to-use" class="card">
+          <h3>How to Use</h3>
+          <p style="margin:0">1) Pick a system, 2) choose a modality, 3) scan summaries, 4) save favorites. Aim to translate each resource into bedside action: <i>What will I do differently tomorrow?</i></p>
+        </div>
+      </aside>
+
+      <!-- Main content: resources -->
+      <section class="section" aria-labelledby="resources-heading">
+        <h3 id="resources-heading" class="sr-only">Resources</h3>
+        <div id="grid" class="grid" role="list" aria-live="polite"></div>
+        <div id="empty" class="empty" hidden>No matching items. Try clearing filters or using broader keywords.</div>
+      </section>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- ICU Pearls -->
+    <section id="pearls" class="card" aria-labelledby="pearls-heading">
+      <h3 id="pearls-heading">ICU Pearls (High-Yield Bedside Reminders)</h3>
+      <ul>
+        <li><b>ARDS:</b> Low Vt (4–6 mL/kg PBW), plateau &lt; 30 cmH₂O, consider prone if PaO₂/FiO₂ &lt; 150. </li>
+        <li><b>Sepsis:</b> Early antibiotics + source control; reassess volume with dynamic indices, not CVP alone.</li>
+        <li><b>AKI/CRRT:</b> Dose by effluent rate; anticoagulate circuit if frequent clotting; adjust drug dosing.</li>
+        <li><b>Delirium:</b> Prevent with sleep hygiene, mobilization, minimize benzos; monitor with a validated scale.</li>
+        <li><b>Nutrition:</b> Start early enteral when feasible; protect the airway during feeds in prone patients.</li>
+      </ul>
+    </section>
+
+    <!-- Checklists -->
+    <section id="checklists" class="card" aria-labelledby="checklists-heading">
+      <h3 id="checklists-heading">Daily & Procedure Checklists</h3>
+      <details class="curr" open>
+        <summary>Daily ICU Rounds</summary>
+        <div class="curr-list">
+          <div class="curr-item"><b>FAST HUGS BID</b> — Feeding, Analgesia, Sedation, Thromboprophylaxis, Head-up, Ulcer prophylaxis, Glycemic control, Spontaneous breathing, Bowel care, Indwelling lines/antibiotics, De-escalation.</div>
+          <div class="curr-item"><b>Vent Safety</b> — Vt, Pplat, PEEP, FiO₂, synchrony, cuff pressure, spontaneous breathing trial readiness.</div>
+          <div class="curr-item"><b>Lines/Devices</b> — Still indicated? Asepsis documented? Need exchange/removal?</div>
+        </div>
+      </details>
+      <div class="spacer"></div>
+      <details class="curr">
+        <summary>Common Procedures</summary>
+        <div class="curr-list">
+          <div class="curr-item">
+            <b>CVC Insertion</b>
+            <div>Checklist: consent, ultrasound, full barrier, chlorhexidine, sterile probe cover, lidocaine, confirm wire, dilate once, sutureless securement, CXR or ultrasound confirmation.</div>
+          </div>
+          <div class="curr-item">
+            <b>Arterial Line</b>
+            <div>Allen's test if radial, prime/zero transducer, wave calibration, distal perfusion check, securement and dressing.</div>
+          </div>
+          <div class="curr-item">
+            <b>RRT Activation</b>
+            <div>Airway, Breathing, Circulation, Disability; simultaneous role assignment; early defib for shockable rhythms.</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Starter Curriculum -->
+    <section id="curriculum" class="card" aria-labelledby="curriculum-heading">
+      <h3 id="curriculum-heading">4-Week Starter Curriculum (Fellows)</h3>
+      <div class="row" style="align-items:flex-start">
+        <details class="curr" open>
+          <summary>Week 1 — Foundations & Airway</summary>
+          <div class="curr-list">
+            <div class="curr-item"><b>Orientation:</b> Unit workflow, safety culture, handoff standards.</div>
+            <div class="curr-item"><b>Airway:</b> Pre-oxygenation, 7P intubation checklist, post-intubation sedation & ventilator setup.</div>
+            <div class="curr-item"><b>Ethics:</b> Goals-of-care conversations and documentation basics.</div>
+          </div>
+        </details>
+        <details class="curr">
+          <summary>Week 2 — Ventilation & Shock</summary>
+          <div class="curr-list">
+            <div class="curr-item"><b>ARDS & Vent Modes:</b> Protective strategies, proning protocols, recruitment caution.</div>
+            <div class="curr-item"><b>Shock:</b> Vasopressor selection, lactate interpretation, echo-guided hemodynamics.</div>
+          </div>
+        </details>
+        <details class="curr">
+          <summary>Week 3 — Renal, Sepsis, ID</summary>
+          <div class="curr-list">
+            <div class="curr-item"><b>CRRT:</b> Indications, anticoagulation, troubleshooting alarms.</div>
+            <div class="curr-item"><b>Sepsis:</b> Source control timelines, de-escalation frameworks.</div>
+          </div>
+        </details>
+        <details class="curr">
+          <summary>Week 4 — Neuro, Nutrition, Night Float</summary>
+          <div class="curr-list">
+            <div class="curr-item"><b>Neuro:</b> Sedation targets, ICP monitoring, post-arrest care.</div>
+            <div class="curr-item"><b>Nutrition:</b> Early enteral, refeeding risk mitigation, protein goals.</div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Contribute -->
+    <section id="contribute" class="card" aria-labelledby="contribute-heading">
+      <h3 id="contribute-heading">Contribute on GitHub</h3>
+      <p>Want to add a resource? Edit <span class="code">resources</span> in the script below (or open a PR). Each entry uses:</p>
+      <pre class="code">{
+  id, title, type, system, level, url, authors, year, source, tags:[...], summary
+}</pre>
+      <p>Prefer JSON? Drop a <span class="code">data/resources.json</span> file (same schema) and the page will auto-load it if present.</p>
+    </section>
+
+    <footer role="contentinfo">
+      <div>© <span id="year"></span> ICU Arena • For education only; not a substitute for clinical judgment or local policy. ❗</div>
+    </footer>
+  </main>
+
+  <script>
+  // --- Data model -------------------------------------------------------------
+  // You can replace/extend this in-place, or create data/resources.json.
+  const SYSTEMS = [
+    "Respiratory", "Cardiovascular", "Renal", "Neurologic",
+    "Gastro-Hepatic", "Endocrine", "Hematology/Oncology",
+    "Infectious Diseases & Sepsis", "Trauma & Burns", "Toxicology",
+    "Obstetrics", "Ethics & Palliative", "Procedures & Ultrasound"
+  ];
+
+  const RESOURCES = [
+    // Respiratory
+    {id:"r1", title:"Low Tidal Volume Ventilation in ARDS", type:"research", system:"Respiratory",
+     level:"beginner", url:"#", authors:"ARDSNet", year:2000, source:"NEJM",
+     tags:["ARDS","ventilation","protocol","guideline"], summary:"Seminal trial supporting 4–6 mL/kg PBW tidal volumes and plateau pressure targets to reduce mortality."},
+
+    {id:"r2", title:"Prone Positioning for Severe ARDS", type:"research", system:"Respiratory",
+     level:"intermediate", url:"#", authors:"PROSEVA", year:2013, source:"NEJM",
+     tags:["proning","ARDS","oxygenation"], summary:"Early prolonged prone positioning improves survival in severe ARDS (PaO₂/FiO₂ ≤ 150)."},
+
+    {id:"r3", title:"ARDS Protective Ventilation — Lecture", type:"lectures", system:"Respiratory",
+     level:"beginner", url:"#", authors:"ICU Arena Faculty", year:2024, source:"Grand Rounds",
+     tags:["lecture","ARDS","mechanical ventilation"], summary:"Stepwise setup of the ventilator, PEEP ladders, monitoring plateau/drive pressure."},
+
+    {id:"r4", title:"Ventilator Waveforms 101", type:"videos", system:"Respiratory",
+     level:"beginner", url:"#", authors:"ICU Arena", year:2023, source:"Video",
+     tags:["video","waveforms","asynchrony"], summary:"Recognize asynchrony patterns and adjust trigger, rise, and cycling settings."},
+
+    // Cardiovascular
+    {id:"c1", title:"Vasopressor Selection in Septic Shock", type:"lectures", system:"Cardiovascular",
+     level:"beginner", url:"#", authors:"ICU Arena Faculty", year:2024, source:"Lecture",
+     tags:["shock","vasopressors","MAP","sepsis"], summary:"Norepinephrine first-line; when to add vasopressin; epinephrine for refractory shock."},
+
+    {id:"c2", title:"Point-of-Care Echo in Shock", type:"videos", system:"Cardiovascular",
+     level:"intermediate", url:"#", authors:"POCUS Team", year:2022, source:"Video",
+     tags:["POCUS","echo","hemodynamics","video"], summary:"Rapid evaluation of LV function, RV strain, IVC dynamics to guide fluids and pressors."},
+
+    {id:"c3", title:"Surviving Sepsis Campaign Highlights", type:"research", system:"Infectious Diseases & Sepsis",
+     level:"beginner", url:"#", authors:"SSC Panel", year:2021, source:"Guideline",
+     tags:["guideline","sepsis","resuscitation"], summary:"Key updates on fluid strategy, antibiotic timing, lactate reassessment."},
+
+    // Renal
+    {id:"k1", title:"CRRT Primer for Fellows", type:"lectures", system:"Renal",
+     level:"beginner", url:"#", authors:"ICU Arena Faculty", year:2024, source:"Lecture",
+     tags:["CRRT","anticoagulation","dose"], summary:"Indications, modality choice (CVVHDF), anticoagulation strategies, drug dosing."},
+
+    {id:"k2", title:"Managing Hyperkalemia in the ICU", type:"videos", system:"Renal",
+     level:"beginner", url:"#", authors:"ICU Arena", year:2023, source:"Video",
+     tags:["video","hyperkalemia","EKG"], summary:"Stabilize membrane, shift K+, remove K+. Pearls on insulin/dextrose and albuterol dosing."},
+
+    // Neuro
+    {id:"n1", title:"Sedation & Delirium: Evidence Update", type:"research", system:"Neurologic",
+     level:"intermediate", url:"#", authors:"Society Guidelines", year:2018, source:"Guideline",
+     tags:["delirium","RASS","CAM-ICU"], summary:"Light sedation targets, daily awakening, delirium prevention bundles."},
+
+    {id:"n2", title:"Post-Cardiac Arrest Care — Neuro Focus", type:"podcasts", system:"Neurologic",
+     level:"intermediate", url:"#", authors:"ICU Arena Podcast", year:2024, source:"Podcast",
+     tags:["TTM","neuroprognostication","podcast"], summary:"Targeted temperature management nuance, timing of prognostication, EEG pitfalls."},
+
+    // GI/Liver
+    {id:"g1", title:"GI Bleed in the Ventilated Patient", type:"lectures", system:"Gastro-Hepatic",
+     level:"beginner", url:"#", authors:"Grand Rounds", year:2023, source:"Lecture",
+     tags:["UGIB","LGIB","PPI","octreotide"], summary:"Resuscitation, airway protection, pharmacologic therapy, endoscopy coordination."},
+
+    {id:"g2", title:"Acute Liver Failure in ICU", type:"research", system:"Gastro-Hepatic",
+     level:"advanced", url:"#", authors:"Consensus", year:2022, source:"Guideline",
+     tags:["HE","coagulopathy","transplant"], summary:"Ammonia management, cerebral edema risk, transplant referral triggers."},
+
+    // Endocrine
+    {id:"e1", title:"DKA/HHS Management Pathway", type:"protocols", system:"Endocrine",
+     level:"beginner", url:"#", authors:"ICU Arena Protocols", year:2024, source:"Protocol",
+     tags:["protocol","insulin","fluids"], summary:"Fluid resuscitation, insulin infusion algorithms, electrolyte correction."},
+
+    // Heme/Onc
+    {id:"h1", title:"Massive Transfusion in Trauma", type:"research", system:"Hematology/Oncology",
+     level:"intermediate", url:"#", authors:"PROPPR", year:2015, source:"NEJM",
+     tags:["trauma","MTP","1:1:1"], summary:"Balanced resuscitation strategy and outcomes; adjuncts like TXA timing."},
+
+    // ID/Sepsis
+    {id:"id1", title:"Source Control in Sepsis — Podcast", type:"podcasts", system:"Infectious Diseases & Sepsis",
+     level:"beginner", url:"#", authors:"ICU Arena Podcast", year:2024, source:"Podcast",
+     tags:["podcast","sepsis","surgery"], summary:"When imaging vs OR; timing and antibiotic narrowing tactics."},
+
+    // Trauma/Burns
+    {id:"t1", title:"Burn Resuscitation — Parkland and Beyond", type:"lectures", system:"Trauma & Burns",
+     level:"intermediate", url:"#", authors:"ICU Arena Faculty", year:2023, source:"Lecture",
+     tags:["burns","fluid","escharotomy"], summary:"Fluids by body surface area, monitoring endpoints, early airway assessment."},
+
+    // Toxicology
+    {id:"x1", title:"Toxic Alcohols: Osmolar Gap Approach", type:"videos", system:"Toxicology",
+     level:"intermediate", url:"#", authors:"ICU Arena", year:2023, source:"Video",
+     tags:["methanol","ethylene glycol","video"], summary:"Calculate gaps, indications for fomepizole and dialysis."},
+
+    // Obstetrics
+    {id:"o1", title:"Critical Care in Pregnancy", type:"lectures", system:"Obstetrics",
+     level:"intermediate", url:"#", authors:"Maternal-Fetal & ICU", year:2022, source:"Lecture",
+     tags:["obstetrics","physiology","ventilation"], summary:"Physiologic changes, safe imaging, ventilation in pregnancy."},
+
+    // Ethics & Palliative
+    {id:"p1", title:"Family Meetings that Help Decisions", type:"videos", system:"Ethics & Palliative",
+     level:"beginner", url:"#", authors:"ICU Arena", year:2022, source:"Video",
+     tags:["communication","goals of care","video"], summary:"Structured agenda, eliciting values, documenting outcomes."},
+
+    // Procedures & US
+    {id:"u1", title:"Central Line Ultrasound Guide", type:"videos", system:"Procedures & Ultrasound",
+     level:"beginner", url:"#", authors:"ICU Arena", year:2023, source:"Video",
+     tags:["ultrasound","CVC","video"], summary:"Vein identification, needle visualization, guidewire safety."},
+
+    // Books (examples)
+    {id:"b1", title:"Pocket ICU Handbook (Example)", type:"books", system:"Respiratory",
+     level:"beginner", url:"#", authors:"Example Editors", year:2020, source:"Book",
+     tags:["book","reference"], summary:"Concise pocket reference for common ICU scenarios."},
+
+    {id:"b2", title:"ECMO Fundamentals (Primer)", type:"books", system:"Cardiovascular",
+     level:"advanced", url:"#", authors:"Perfusion & ICU Team", year:2021, source:"Book",
+     tags:["book","ECMO"], summary:"VV vs VA selection, anticoagulation, troubleshooting."}
+  ];
+
+  // --- State & helpers -------------------------------------------------------
+  const state = {
+    query: "",
+    type: "all",          // all | research | books | videos | podcasts | lectures
+    system: "all",        // specific system or all
+    quick: new Set()      // beginner | guideline | protocol | video | podcast
+  };
+
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const escapeCSV = (s) => `"${String(s).replaceAll('"','""')}"`;
+
+  function renderSystems(){
+    const wrap = $("#systems");
+    wrap.innerHTML = "";
+    const allBtn = document.createElement("button");
+    allBtn.className = "system";
+    allBtn.setAttribute("aria-pressed", state.system === "all");
+    allBtn.textContent = "All Systems";
+    allBtn.addEventListener("click", ()=>{ state.system = "all"; update(); });
+    wrap.appendChild(allBtn);
+
+    for(const sys of SYSTEMS){
+      const btn = document.createElement("button");
+      btn.className = "system";
+      btn.setAttribute("aria-pressed", state.system === sys);
+      btn.innerHTML = `<span>${sys}</span><span class="pill">${RESOURCES.filter(r=>r.system===sys).length}</span>`;
+      btn.addEventListener("click", ()=>{ state.system = (state.system===sys?"all":sys); update(); });
+      wrap.appendChild(btn);
+    }
+  }
+
+  function renderTabs(){
+    $$(".tab").forEach(t=>{
+      t.addEventListener("click", ()=>{
+        $$(".tab").forEach(x=>x.setAttribute("aria-selected","false"));
+        t.setAttribute("aria-selected","true");
+        state.type = t.dataset.type;
+        update();
+      });
+    });
+  }
+
+  function renderQuickChips(){
+    $$(".chip").forEach(c=>{
+      c.addEventListener("click", ()=>{
+        const key = c.dataset.quick;
+        if(state.quick.has(key)){ state.quick.delete(key); c.setAttribute("aria-pressed","false"); }
+        else { state.quick.add(key); c.setAttribute("aria-pressed","true"); }
+        update();
+      });
+    });
+  }
+
+  function applyFilters(items){
+    const q = state.query.toLowerCase().trim();
+    return items.filter(r=>{
+      const typeOK = state.type==="all" ? true : normalizeType(r.type)===state.type;
+      const sysOK = state.system==="all" ? true : r.system===state.system;
+      const quickOK = [...state.quick].every(k=>{
+        if(k==="video") return normalizeType(r.type)==="videos";
+        if(k==="podcast") return normalizeType(r.type)==="podcasts";
+        return r.level?.toLowerCase().includes(k) || r.tags?.some(t=>t.toLowerCase().includes(k));
+      });
+      const queryOK = !q ? true : [
+        r.title, r.summary, r.system, r.type, r.tags?.join(" "), r.authors, r.source
+      ].filter(Boolean).join(" ").toLowerCase().includes(q);
+      return typeOK && sysOK && quickOK && queryOK;
+    }).sort((a,b)=> (b.year||0) - (a.year||0));
+  }
+
+  function normalizeType(t){
+    const map = { research:"research", books:"books", book:"books", video:"videos", videos:"videos",
+                  podcast:"podcasts", podcasts:"podcasts", lecture:"lectures", lectures:"lectures", protocols:"research" };
+    return map[String(t).toLowerCase()] || "research";
+  }
+
+  function resourceCard(r){
+    const icon = {
+      research:"📑", books:"📘", videos:"🎬", podcasts:"🎧", lectures:"🏫"
+    }[normalizeType(r.type)] || "📚";
+    const url = r.url || "#";
+    const tags = (r.tags||[]).slice(0,5).map(t=>`<span class="tag">${t}</span>`).join("");
+    const meta = [r.system, r.source, r.year ? String(r.year) : null, r.level].filter(Boolean).join(" • ");
+    return `
+      <article class="res" role="listitem" aria-label="${r.title}">
+        <div class="banner" aria-hidden="true"></div>
+        <div class="content">
+          <h4>${icon} ${r.title}</h4>
+          <div class="meta">${meta}</div>
+          <p style="margin:.5rem 0 0">${r.summary||""}</p>
+          <div class="tags">${tags}</div>
+          <div class="actions">
+            <a class="btn" href="${url}" target="_blank" rel="noopener">Open</a>
+            <span class="pill">${normalizeType(r.type)}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function update(){
+    const filtered = applyFilters(RESOURCES);
+    $("#kpiResources").textContent = String(RESOURCES.length);
+    const grid = $("#grid");
+    grid.innerHTML = filtered.map(resourceCard).join("");
+    $("#empty").hidden = filtered.length !== 0;
+
+    const sysTxt = state.system==="all" ? "All systems" : state.system;
+    const typeTxt = state.type==="all" ? "All types" : state.type[0].toUpperCase()+state.type.slice(1);
+    $("#activeFilters").textContent = `${sysTxt} • ${typeTxt}`;
+    // Update system buttons pressed state
+    $$("#systems .system").forEach(btn=>{
+      const label = btn.textContent.trim();
+      const isAll = label.startsWith("All Systems");
+      btn.setAttribute("aria-pressed", isAll ? state.system==="all" : state.system===label);
+    });
+  }
+
+  function wireSearch(){
+    $("#searchInput").addEventListener("input", e=>{
+      state.query = e.target.value;
+      update();
+    });
+  }
+
+  async function tryLoadExternalJSON(){
+    try{
+      const res = await fetch("data/resources.json", {cache:"no-store"});
+      if(res.ok){
+        const json = await res.json();
+        if(Array.isArray(json) && json.length){
+          RESOURCES.splice(0, RESOURCES.length, ...json);
+          renderSystems(); update();
+        }
+      }
+    } catch(err){ /* optional: console.info("No external resources.json found."); */ }
+  }
+
+  function exportCSV(){
+    const filtered = applyFilters(RESOURCES);
+    const header = ["id","title","type","system","level","url","authors","year","source","tags","summary"];
+    const rows = [header.join(",")].concat(filtered.map(r=>{
+      return [
+        r.id, r.title, normalizeType(r.type), r.system, r.level||"", r.url||"",
+        r.authors||"", r.year||"", r.source||"", (r.tags||[]).join("|"), r.summary||""
+      ].map(escapeCSV).join(",");
+    }));
+    const blob = new Blob([rows.join("\n")], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "icu-arena-export.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function themeInit(){
+    const saved = localStorage.getItem("icu-theme");
+    if(saved==="light") document.body.classList.add("light");
+    $("#themeToggle").addEventListener("click", ()=>{
+      document.body.classList.toggle("light");
+      localStorage.setItem("icu-theme", document.body.classList.contains("light") ? "light":"dark");
+    });
+  }
+
+  // --- Init ------------------------------------------------------------------
+  document.addEventListener("DOMContentLoaded", ()=>{
+    $("#year").textContent = new Date().getFullYear();
+    renderSystems();
+    renderTabs();
+    renderQuickChips();
+    wireSearch();
+    update();
+    tryLoadExternalJSON();
+    themeInit();
+    $("#exportBtn").addEventListener("click", exportCSV);
+  });
+  </script>
+</body>
+</html>
